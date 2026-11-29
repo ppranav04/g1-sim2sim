@@ -1,0 +1,1 @@
+g1-sim2sim takes a reinforcement-learning locomotion policy for the Unitree G1 humanoid out of its training framework and it runs it in a standalone MuJoCo + ONNX Runtime setup, using only the policy file and a spec.
