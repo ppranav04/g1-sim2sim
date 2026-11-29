@@ -1,7 +1,7 @@
 The MIT License (MIT)
 =====================
 
-Copyright © 2026 Pranav
+Copyright © 2026 P Pranav
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
