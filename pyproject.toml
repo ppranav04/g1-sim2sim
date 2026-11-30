@@ -1,0 +1,15 @@
+[project]
+name = "g1-sim2sim"
+version = "0.1.0"
+description = "running a G1 RL locomotion policy in standalone MuJoCo + ONNX Runtime from a spec"
+readme = "README.md"
+authors = [
+    { name = "ppranav04", email = "pranavrobotics.eng@gmail.com" }
+]
+requires-python = ">=3.12, <3.15"
+dependencies = []
+
+[dependency-groups]
+train = [
+    "playground[rl]>=1.1.0",
+]
