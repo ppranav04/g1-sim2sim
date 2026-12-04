@@ -15,4 +15,5 @@ train = [
     "mujoco==3.6.0",
     "mujoco-mjx==3.6.0",
     "playground==0.2.0",
+    "warp-lang==1.11.1",
 ]
