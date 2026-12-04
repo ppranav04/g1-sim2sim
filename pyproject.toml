@@ -11,7 +11,7 @@ dependencies = []
 
 [dependency-groups]
 train = [
-    "jax[cuda13]>=0.12.1",
+    "jax[cuda13]==0.9.2",
     "mujoco==3.6.0",
     "mujoco-mjx==3.6.0",
     "playground==0.2.0",
