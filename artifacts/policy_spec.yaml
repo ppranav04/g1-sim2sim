@@ -1,14 +1,19 @@
-ctrl_dt: 0.02
-sim_dt: 0.002
-action_scale: 0.5
-command:
+# Spec for shipping alongside policy.onnx
+
+# The line numbers only hold for playground 0.2.0 and the env is G1JoystickFlatTerrain with paths relative to mujoco_playground/_src/locomotion/g1/
+# The actuation and the physics values were read from the compiled model.
+
+ctrl_dt: 0.02                       # joystick.py:34
+sim_dt: 0.002                       # joystick.py:35
+action_scale: 0.5                   # joystick.py:38; applied at joystick.py:363
+command:                            # joystick.py:101-103
   lin_vel:
     x: [-1.0, 1.0] # m/s
     y: [-0.5, 0.5] # m/s
 
   ang_vel_yaw: [-1.0, 1.0] # rad/s
 
-joint_order:
+joint_order:                        # xmls/g1_mjx_feetonly.xml:155-390 (free joint at line 147 excluded)
   - left_hip_pitch_joint
   - left_hip_roll_joint
   - left_hip_yaw_joint
@@ -40,7 +45,7 @@ joint_order:
   - right_wrist_yaw_joint
 
 
-default_pose:
+default_pose:                       # keyframe knees_bent, xmls/scene_mjx_feetonly_flat_terrain.xml:46; qpos[7:] per joystick.py:129
   left_hip_pitch_joint: -0.312
   left_hip_roll_joint: 0
   left_hip_yaw_joint: 0
@@ -74,3 +79,300 @@ default_pose:
   right_wrist_roll_joint: 0
   right_wrist_pitch_joint: 0
   right_wrist_yaw_joint: 0
+
+observation:                        # joystick.py:496-505 (state = jp.hstack)
+  size: 103
+  noise_level: 0.0                  # joystick.py:43 (training 1.0)
+
+  blocks:
+  - name: linvel
+    dim: 3
+    source: local_linvel_pelvis     # xmls/g1_mjx_feetonly.xml:460
+    frame: imu_in_pelvis
+    units: m/s
+    offset: 0.0
+    noise_scale: 0.1                # joystick.py:45-49
+
+  - name: gyro
+    dim: 3
+    source: gyro_pelvis             # xmls/g1_mjx_feetonly.xml:464
+    frame: imu_in_pelvis
+    units: rad/s
+    offset: 0.0
+    noise_scale: 0.2
+
+  - name: gravity
+    dim: 3
+    source: imu_in_pelvis           # computation joystick.py:456; site defined at xmls/g1_mjx_feetonly.xml:151; gravity is the transposed imu_in_pelvis rotation applied to world [0, 0, −1]
+    frame: imu_in_pelvis
+    units: dimensionless
+    noise_scale: 0.05
+
+  - name: command
+    dim: 3
+    source: runner_input
+    units: x, y in m/s; yaw in rad/s
+
+  - name: qpos
+    dim: 29
+    source: qpos[7:]
+    units: rad
+    offset: default_pose
+    noise_scale: 0.03
+
+  - name: qvel
+    dim: 29
+    source: qvel[6:]
+    units: rad/s
+    noise_scale: 1.5
+
+  - name: last_act                  # set joystick.py:403 (raw action); init zeros joystick.py:314
+    dim: 29
+    initial_value: 0
+    policy_output: raw
+
+  - name: phase                     # joystick.py:483-485; order cos(left), cos(right), sin(left), sin(right)
+    dim: 4
+    initial_value: [0, 3.1415926535] # joystick.py:296
+    step: 2 * 3.1415926535 * ctrl_dt * gait_freq # joystick.py:295
+    wrap_rule: [-3.1415926535, 3.1415926535] # [−π, π), wrapped after each step; joystick.py:394-395
+    gait_freq: 1.375                # midpoint of the training range 1.25–1.5 Hz, sampled per episode at joystick.py:294
+
+
+actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8-75, actuators :421-455
+  - name: left_hip_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.01017752 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-88.0, 88.0] # N.m
+
+  - name: left_hip_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.02510193 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-139.0, 139.0] # N.m
+
+  - name: left_hip_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.01017752 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-88.0, 88.0] # N.m
+
+  - name: left_knee_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.02510193 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-139.0, 139.0] # N.m
+
+  - name: left_ankle_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 20.0 # N.m/rad
+    damping: 1 # N.m.s/rad
+    armature: 0.00721945 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-50.0, 50.0] # N.m
+
+  - name: left_ankle_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00721945 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-50.0, 50.0] # N.m
+
+  - name: right_hip_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.01017752 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-88.0, 88.0] # N.m
+
+  - name: right_hip_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.02510193 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-139.0, 139.0] # N.m
+
+  - name: right_hip_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.01017752 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-88.0, 88.0] # N.m
+
+  - name: right_knee_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.02510193 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-139.0, 139.0] # N.m
+
+  - name: right_ankle_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 20.0 # N.m/rad
+    damping: 1.0 # N.m.s/rad
+    armature: 0.00721945 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-50.0, 50.0] # N.m
+  - name: right_ankle_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00721945 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-50.0, 50.0] # N.m
+
+  - name: waist_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.01017752 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-88.0, 88.0] # N.m
+
+  - name: waist_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00721945 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-50.0, 50.0] # N.m
+
+  - name: waist_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00721945 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-50.0, 50.0] # N.m
+
+  - name: left_shoulder_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: left_shoulder_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: left_shoulder_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: left_elbow_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: left_wrist_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: left_wrist_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00425 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-5, 5] # N.m
+
+  - name: left_wrist_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00425 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-5, 5] # N.m
+
+  - name: right_shoulder_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.0036097 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: right_shoulder_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: right_shoulder_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: right_elbow_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 75.0 # N.m/rad
+    damping: 2.0 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: right_wrist_roll_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00360972 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-25, 25] # N.m
+
+  - name: right_wrist_pitch_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00425 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-5, 5] # N.m
+
+  - name: right_wrist_yaw_joint
+    kv: 0.0 # N.m.s/rad
+    kp: 2.0 # N.m/rad
+    damping: 0.2 # N.m.s/rad
+    armature: 0.00425 # kg.m^2
+    frictionloss: 0.1 # N.m
+    torque_limit: [-5, 5] # N.m
+
+
+physics:                            # xmls/g1_mjx_feetonly.xml:4 (<option>)
+  integrator: Euler
+  iterations: 3
+  ls_iterations: 5
