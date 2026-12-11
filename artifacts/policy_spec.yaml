@@ -376,3 +376,16 @@ physics:                            # xmls/g1_mjx_feetonly.xml:4 (<option>)
   integrator: Euler
   iterations: 3
   ls_iterations: 5
+
+policy:
+  file: policy.onnx
+  opset: 17
+  input:                            # Input is raw obs in the observation section's order, and the runner must not normalize
+    name: obs
+    dtype: float32
+    shape: [batch, 103]
+  output:                           # Output is the action in [-1, 1]in joint order and target =  default_pose + action × action_scale
+    name: result
+    dtype: float32
+    shape: [batch, 29]
+  source: ['000202342400', 'export/onnx_reference.py']
