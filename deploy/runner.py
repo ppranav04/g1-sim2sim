@@ -1,8 +1,9 @@
 import sys
 import mujoco
-
+import mujoco.viewer
 import onnxruntime
 import numpy as np
+import time
 
 from deploy.observations import build_observation, default_pose_array
 
@@ -61,29 +62,36 @@ def main():
         if block['name'] == 'phase':
             gait_freq = block['gait_freq']
 
-    for i in range(500):
-        policy_input = obs_result.reshape(1, 103)
+    with mujoco.viewer.launch_passive(model, model_data) as viewer:
+        for i in range(500):
+            t_start = time.perf_counter()
 
-        feeds = {'obs': policy_input}
-        action = sess.run(None, feeds)[0][0]
+            policy_input = obs_result.reshape(1, 103)
 
-        model_data.ctrl[:] = default_pose + spec['action_scale'] * action
+            feeds = {'obs': policy_input}
+            action = sess.run(None, feeds)[0][0]
 
-        for _ in range(substep):
-            mujoco.mj_step(model, model_data)
+            model_data.ctrl[:] = default_pose + spec['action_scale'] * action
 
-        obs_result = build_observation(model, model_data, default_pose, command, last_act, phase)
+            for _ in range(substep):
+                mujoco.mj_step(model, model_data)
 
-        forward_speed.append(obs_result[0])
+            obs_result = build_observation(model, model_data, default_pose, command, last_act, phase)
 
-        # Update
-        last_act = action
+            forward_speed.append(obs_result[0])
 
-        phase[0] += 2*np.pi * spec['ctrl_dt'] * gait_freq
-        phase[1] += 2*np.pi * spec['ctrl_dt'] * gait_freq
+            # Update
+            last_act = action
 
-        phase [0]= ((phase[0] + np.pi) % (2*np.pi)) - np.pi
-        phase [1]= ((phase[1] + np.pi) % (2*np.pi)) - np.pi
+            phase += 2*np.pi * spec['ctrl_dt'] * gait_freq
+            phase = ((phase + np.pi) % (2*np.pi)) - np.pi
+
+            viewer.sync()
+            t_end = time.perf_counter()
+            tt = spec['ctrl_dt'] - (t_end-t_start)
+            if tt > 0:
+                time.sleep(tt)
+
 
 
 
