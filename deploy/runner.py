@@ -51,7 +51,26 @@ def main():
 
     mujoco.mj_forward(model, model_data)
 
-    command = [0.5, 0.0, 0.0]
+    command = [0.0, 0.0, 0.0]
+    def keys(code):
+        if code == 265: # up
+            command[0] += 0.1
+        elif code == 264:
+            command[0] -= 0.1
+        elif code == 263:
+            command[2] += 0.1
+        elif code == 262:
+            command[2] -= 0.1
+        elif code == 257:
+            command[0] = 0.0
+            command[2] = 0.0
+
+        command[0] = np.clip(command[0], spec['command']['lin_vel']['x'][0], spec['command']['lin_vel']['x'][1])
+        command[2] = np.clip(command[2], spec['command']['ang_vel_yaw'][0], spec['command']['ang_vel_yaw'][1])
+        command[0] = round(command[0],1)
+        command[2] = round(command[2],1)
+        print(command)
+
     last_act = np.zeros(29)
     phase = np.array([0, np.pi])
     obs_result = build_observation(model, model_data, default_pose, command, last_act, phase)
@@ -62,8 +81,8 @@ def main():
         if block['name'] == 'phase':
             gait_freq = block['gait_freq']
 
-    with mujoco.viewer.launch_passive(model, model_data) as viewer:
-        for i in range(500):
+    with mujoco.viewer.launch_passive(model, model_data, key_callback=keys) as viewer:
+        while viewer.is_running():
             t_start = time.perf_counter()
 
             policy_input = obs_result.reshape(1, 103)
