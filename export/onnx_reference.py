@@ -131,14 +131,14 @@ def main():
     print(onnx.printer.to_text(model.graph))
 
 
-    onnx_model_path = Path(sys.argv[2])
-    onnx_model_path.parent.mkdir(parents=True, exist_ok=True)
-    onnx.save_model(model, onnx_model_path)
-    policy = onnx.load_model(onnx_model_path)
+    onnx_policy_path = Path(sys.argv[2])
+    onnx_policy_path.parent.mkdir(parents=True, exist_ok=True)
+    onnx.save_model(model, onnx_policy_path)
+    policy = onnx.load_model(onnx_policy_path)
 
     check_model(policy, full_check=True)
 
-    sess = onnxruntime.InferenceSession(onnx_model_path,
+    sess = onnxruntime.InferenceSession(onnx_policy_path,
                                         providers=["CPUExecutionProvider"])
     feeds = {'obs': obs}
 

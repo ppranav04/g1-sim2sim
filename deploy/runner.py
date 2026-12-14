@@ -1,0 +1,95 @@
+import sys
+import mujoco
+
+import onnxruntime
+import numpy as np
+
+from deploy.observations import build_observation, default_pose_array
+
+from deploy.spec import (
+    load_spec,
+    load_model,
+    check_joint_order,
+    check_dimension,
+    check_substeps,
+    check_actuators,
+)
+
+
+def main():
+    spec_path = sys.argv[1]
+    model_path = sys.argv[2]
+    policy_path = sys.argv[3]
+
+    spec = load_spec(spec_path)
+    model = load_model(model_path)
+
+    check_joint_order(spec, model)
+    print("Joint order OK")
+
+    check_dimension(spec)
+    print("Observations size OK")
+
+    substep = check_substeps(spec)
+    print("Substeps OK")
+
+    check_actuators(spec, model)
+    print("Actuators OK")
+
+    sess = onnxruntime.InferenceSession(policy_path, providers = ["CPUExecutionProvider"])
+
+    model_data = mujoco.MjData(model)
+
+    model_data.qpos[0:3] = spec['base_pose']['position']
+    model_data.qpos[3:7] = spec['base_pose']['orientation']
+    default_pose = default_pose_array(spec)
+    model_data.qpos[7:36] = default_pose
+
+    model_data.qvel[0] = 0.0
+    model_data.qvel[5] = 0.0
+
+    mujoco.mj_forward(model, model_data)
+
+    command = [0.5, 0.0, 0.0]
+    last_act = np.zeros(29)
+    phase = np.array([0, np.pi])
+    obs_result = build_observation(model, model_data, default_pose, command, last_act, phase)
+
+    forward_speed = []
+
+    for block in spec['observation']['blocks']:
+        if block['name'] == 'phase':
+            gait_freq = block['gait_freq']
+
+    for i in range(500):
+        policy_input = obs_result.reshape(1, 103)
+
+        feeds = {'obs': policy_input}
+        action = sess.run(None, feeds)[0][0]
+
+        model_data.ctrl[:] = default_pose + spec['action_scale'] * action
+
+        for _ in range(substep):
+            mujoco.mj_step(model, model_data)
+
+        obs_result = build_observation(model, model_data, default_pose, command, last_act, phase)
+
+        forward_speed.append(obs_result[0])
+
+        # Update
+        last_act = action
+
+        phase[0] += 2*np.pi * spec['ctrl_dt'] * gait_freq
+        phase[1] += 2*np.pi * spec['ctrl_dt'] * gait_freq
+
+        phase [0]= ((phase[0] + np.pi) % (2*np.pi)) - np.pi
+        phase [1]= ((phase[1] + np.pi) % (2*np.pi)) - np.pi
+
+
+
+    print(f"Sim time: {model_data.time}")
+    print(f"Base height: {model_data.qpos[2]}")
+    print(f"Forward speed avg: {np.mean(forward_speed[100:])}")
+
+if __name__ == "__main__":
+    main()
