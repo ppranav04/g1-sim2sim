@@ -14,6 +14,7 @@ from deploy.spec import (
     check_dimension,
     check_substeps,
     check_actuators,
+    apply_spec,
 )
 
 
@@ -37,6 +38,7 @@ def main():
     check_actuators(spec, model)
     print("Actuators OK")
 
+    apply_spec(spec, model)
     sess = onnxruntime.InferenceSession(policy_path, providers = ["CPUExecutionProvider"])
 
     model_data = mujoco.MjData(model)

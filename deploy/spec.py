@@ -1,7 +1,9 @@
 import yaml
 import sys
 import math
+from pathlib import Path
 from mujoco import MjModel
+import mujoco
 
 
 def load_spec(spec_path):
@@ -11,7 +13,12 @@ def load_spec(spec_path):
     return data
 
 def load_model(model_path):
-    model = MjModel.from_binary_path(model_path)
+    if Path(model_path).suffix == '.mjb':
+        model = MjModel.from_binary_path(model_path)
+    elif Path(model_path).suffix == '.xml':
+        model = MjModel.from_xml_path(model_path)
+    else:
+        raise ValueError(f"{Path(model_path).suffix} file not compatible (only .mjb and .xml accepted)")
 
     return model
 
@@ -58,6 +65,27 @@ def check_actuators(spec, model):
             raise ValueError(f"Spec joint order: {spec['joint_order'][i]} and model joint order:{model.actuator(i).name} not equal")
         if spec['joint_order'][i] != spec['actuation'][i]['name']:
             raise ValueError(f"Spec joint order: {spec['joint_order'][i]} and spec actuation order:{spec['actuation'][i]['name']} not equal")
+
+def apply_spec(spec, model):
+    for i, motor in enumerate(spec['actuation']):
+        model.actuator_gainprm[i, 0] = motor['kp']
+        model.actuator_biasprm[i, 1] = -motor['kp']
+        model.actuator_biasprm[i, 2] = -motor['kv']
+        model.dof_damping[i+6] = motor['damping']
+        model.dof_armature[i+6] = motor['armature']
+        model.dof_frictionloss[i+6] = motor['frictionloss']
+        model.jnt_actfrcrange[i+1] = motor['torque_limit']
+
+    model.opt.timestep = spec['sim_dt']
+    if spec['physics']['integrator'] == 'Euler':
+        model.opt.integrator = mujoco.mjtIntegrator.mjINT_EULER
+    else:
+        raise ValueError("Spec integrator is not supported (only Euler is supported)")
+    model.opt.iterations = spec['physics']['iterations']
+    model.opt.ls_iterations = spec['physics']['ls_iterations']
+    if spec['physics']['eulerdamp'] == False:
+        model.opt.disableflags |=  mujoco.mjtDisableBit.mjDSBL_EULERDAMP
+
 
 
 def main():
