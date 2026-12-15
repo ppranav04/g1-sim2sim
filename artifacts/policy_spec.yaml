@@ -153,7 +153,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.01017752 # kg.m^2
+    armature: 0.01017752004 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-88.0, 88.0] # N.m
 
@@ -161,7 +161,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.02510193 # kg.m^2
+    armature: 0.025101925 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-139.0, 139.0] # N.m
 
@@ -169,7 +169,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.01017752 # kg.m^2
+    armature: 0.01017752004 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-88.0, 88.0] # N.m
 
@@ -177,7 +177,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.02510193 # kg.m^2
+    armature: 0.025101925 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-139.0, 139.0] # N.m
 
@@ -201,7 +201,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.01017752 # kg.m^2
+    armature: 0.01017752004 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-88.0, 88.0] # N.m
 
@@ -209,7 +209,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.02510193 # kg.m^2
+    armature: 0.025101925 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-139.0, 139.0] # N.m
 
@@ -217,7 +217,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.01017752 # kg.m^2
+    armature: 0.01017752004 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-88.0, 88.0] # N.m
 
@@ -225,7 +225,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.02510193 # kg.m^2
+    armature: 0.025101925 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-139.0, 139.0] # N.m
 
@@ -248,7 +248,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.01017752 # kg.m^2
+    armature: 0.01017752004 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-88.0, 88.0] # N.m
 
@@ -272,7 +272,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -280,7 +280,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -288,7 +288,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -296,7 +296,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -304,7 +304,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 2.0 # N.m/rad
     damping: 0.2 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -328,7 +328,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.0036097 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -336,7 +336,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -344,7 +344,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -352,7 +352,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 75.0 # N.m/rad
     damping: 2.0 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
@@ -360,7 +360,7 @@ actuation:                          # default classes xmls/g1_mjx_feetonly.xml:8
     kv: 0.0 # N.m.s/rad
     kp: 2.0 # N.m/rad
     damping: 0.2 # N.m.s/rad
-    armature: 0.00360972 # kg.m^2
+    armature: 0.003609725 # kg.m^2
     frictionloss: 0.1 # N.m
     torque_limit: [-25, 25] # N.m
 
