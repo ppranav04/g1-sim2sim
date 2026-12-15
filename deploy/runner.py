@@ -1,9 +1,11 @@
-import sys
 import mujoco
 import mujoco.viewer
 import onnxruntime
 import numpy as np
 import time
+import argparse
+from pathlib import Path
+
 
 from deploy.observations import build_observation, default_pose_array
 
@@ -40,12 +42,21 @@ def control(obs_result, last_act, phase, command, setup):
     return obs_result, last_act, new_phase
 
 def main():
-    spec_path = sys.argv[1]
-    model_path = sys.argv[2]
-    policy_path = sys.argv[3]
+    parser = argparse.ArgumentParser(description="Run the G1 ONNX walking policy in MuJoCo from a policy spec")
+    parser.add_argument("spec_path", type=Path, help="Path to the spec file")
+    parser.add_argument("model_path", type=Path, help="Path to the model file")
+    parser.add_argument("policy_path", type=Path, help="Path to the policy file")
+    parser.add_argument('--headless', action='store_true', help='Enable headless mode')
 
-    spec = load_spec(spec_path)
-    model = load_model(model_path)
+    args = parser.parse_args()
+
+    spec_path = args.spec_path
+    model_path = args.model_path
+    policy_path = args.policy_path
+    headless = args.headless
+
+    spec = load_spec(str(spec_path))
+    model = load_model(str(model_path))
 
     check_joint_order(spec, model)
     print("Joint order OK")
@@ -77,7 +88,10 @@ def main():
 
     forward_speed = []
 
-    command = [0.0, 0.0, 0.0]
+    if headless:
+        command = [0.5, 0.0, 0.0]
+    else:
+        command = [0.0, 0.0, 0.0]
     def keys(code):
         if code == 265: # up
             command[0] += 0.1
@@ -102,19 +116,25 @@ def main():
     obs_result = build_observation(model, model_data, default_pose, command, last_act, phase)
 
     setup = {'sess':sess, 'model':model, 'model_data':model_data, 'default_pose':default_pose, 'spec':spec, 'substep':substep, 'gait_freq':gait_freq}
+    if headless:
 
-    with mujoco.viewer.launch_passive(model, model_data, key_callback=keys) as viewer:
-        while viewer.is_running():
-            t_start = time.perf_counter()
-
+        for i in range(500):
             obs_result, last_act, phase = control(obs_result, last_act, phase, command, setup)
             forward_speed.append(obs_result[0])
 
-            viewer.sync()
-            t_end = time.perf_counter()
-            tt = spec['ctrl_dt'] - (t_end-t_start)
-            if tt > 0:
-                time.sleep(tt)
+    else:
+        with mujoco.viewer.launch_passive(model, model_data, key_callback=keys) as viewer:
+            while viewer.is_running():
+                t_start = time.perf_counter()
+
+                obs_result, last_act, phase = control(obs_result, last_act, phase, command, setup)
+                forward_speed.append(obs_result[0])
+
+                viewer.sync()
+                t_end = time.perf_counter()
+                tt = spec['ctrl_dt'] - (t_end-t_start)
+                if tt > 0:
+                    time.sleep(tt)
 
 
 
